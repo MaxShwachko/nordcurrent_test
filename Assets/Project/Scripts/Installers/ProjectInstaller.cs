@@ -1,9 +1,12 @@
 using Zenject;
 
-public class ProjectInstaller : MonoInstaller
+namespace Project.Scripts.Installers
 {
-    public override void InstallBindings()
+    public class ProjectInstaller : MonoInstaller
     {
-        // Container.BindInterfacesTo<LoadingPhrasesService>().AsSingle();
-    }
+        public override void InstallBindings()
+        {
+            // Container.BindInterfacesTo<LoadingPhrasesService>().AsSingle();
+        }
+    }    
 }

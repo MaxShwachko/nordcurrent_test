@@ -1,18 +1,26 @@
+using Project.Scripts.Settings;
 using UnityEngine;
 using Zenject;
 
-[CreateAssetMenu(fileName = "ProjectSOInstaller", menuName = "Installers/ProjectSOInstaller")]
-public class ProjectSOInstaller : ScriptableObjectInstaller<ProjectSOInstaller>
+namespace Project.Scripts.Installers
 {
-    [SerializeField] private GameSettings _gameSettings;
-
-    public override void InstallBindings()
+    [CreateAssetMenu(fileName = "ProjectSOInstaller", menuName = "Installers/ProjectSOInstaller")]
+    public class ProjectSOInstaller : ScriptableObjectInstaller<ProjectSOInstaller>
     {
-        BindScriptableObject(_gameSettings);
-    }
+        [SerializeField] private GameSettings _gameSettings;
+        [SerializeField] private AISettings _aiSettings;
+        [SerializeField] private UnitSettings _unitSettings;
 
-    private void BindScriptableObject<T>(T scriptableObject) where T: ScriptableObject
-    {
-        Container.BindInterfacesTo<T>().FromScriptableObject(scriptableObject).AsSingle();
+        public override void InstallBindings()
+        {
+            BindScriptableObject(_gameSettings);
+            BindScriptableObject(_aiSettings);
+            BindScriptableObject(_unitSettings);
+        }
+
+        private void BindScriptableObject<T>(T scriptableObject) where T: ScriptableObject
+        {
+            Container.BindInterfacesTo<T>().FromScriptableObject(scriptableObject).AsSingle();
+        }
     }
 }
