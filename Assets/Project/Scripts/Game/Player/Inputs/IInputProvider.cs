@@ -1,4 +1,4 @@
-namespace Project.Scripts.Game.Player.Input
+namespace Project.Scripts.Game.Player.Inputs
 {
     public interface IInputProvider
     {

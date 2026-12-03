@@ -13,3 +13,7 @@ MonoBehaviour:
   m_Name: ProjectSOInstaller
   m_EditorClassIdentifier: 
   _gameSettings: {fileID: 11400000, guid: 85014884e1ee84c9b98b34d8b2102240, type: 2}
+  _aiSettings: {fileID: 11400000, guid: 1138e1a0f37324a90bde011751e11a91, type: 2}
+  _playerUnitSettings: {fileID: 11400000, guid: 677b93f1222be46c7814a9239cb37fea, type: 2}
+  _enemyUnitSettings: {fileID: 11400000, guid: adeaa07668fcf46bcb47c679eca95b40, type: 2}
+  _unitPrefabSettings: {fileID: 11400000, guid: a2e84d87ad233417ba676a77eafbaa7e, type: 2}

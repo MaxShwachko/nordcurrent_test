@@ -20,8 +20,19 @@ namespace Project.Scripts.Game.Units.Control.Impls
 
         public void ApplyCommand(UnitActionCommand command)
         {
-            _rigidbody.velocity = _rigidbody.transform.up * (command.Move * _settings.MovementSpeed);
-            _rigidbody.angularVelocity = command.Turn * _settings.RotationSpeed;
+            var deltaTime = Time.fixedDeltaTime;
+
+            var position = _rigidbody.position +
+                           ForwardDirection * 
+                           (command.Move * _settings.MovementSpeed * deltaTime);
+
+            var rotation = _rigidbody.rotation +
+                           command.Turn *
+                           _settings.RotationSpeed *
+                           deltaTime;
+
+            _rigidbody.MovePosition(position);
+            _rigidbody.MoveRotation(rotation);
         }
     }
 }

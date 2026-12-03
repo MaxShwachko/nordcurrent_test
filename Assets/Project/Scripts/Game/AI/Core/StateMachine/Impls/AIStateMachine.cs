@@ -20,5 +20,11 @@ namespace Project.Scripts.Game.AI.Core.StateMachine.Impls
             _currentState = newState;
             _currentState.Enter();
         }
+
+        public void Dispose()
+        {
+            _currentState?.Exit();
+            _currentState = null;
+        }
     }
 }
