@@ -1,3 +1,4 @@
+using Project.Scripts.Game.Units.Control.Commands;
 using Project.Scripts.Settings;
 using UnityEngine;
 
@@ -10,29 +11,17 @@ namespace Project.Scripts.Game.Units.Control.Impls
 
         public Vector2 ForwardDirection => _rigidbody.transform.up;
 
-        public RigidbodyUnitMovement(
-            Rigidbody2D rigidbody,
-            UnitSettings settings)
+        public RigidbodyUnitMovement(Rigidbody2D rigidbody, UnitSettings settings)
         {
             _rigidbody = rigidbody;
             _settings = settings;
         }
 
-        public void ApplyCommand(UnitActionCommand command)
+        public void ApplyCommand(UnitMovementCommand command)
         {
-            var deltaTime = Time.fixedDeltaTime;
+            _rigidbody.velocity = ForwardDirection * (command.Move * _settings.MovementSpeed);
 
-            var position = _rigidbody.position +
-                           ForwardDirection * 
-                           (command.Move * _settings.MovementSpeed * deltaTime);
-
-            var rotation = _rigidbody.rotation +
-                           command.Turn *
-                           _settings.RotationSpeed *
-                           deltaTime;
-
-            _rigidbody.MovePosition(position);
-            _rigidbody.MoveRotation(rotation);
+            _rigidbody.angularVelocity = command.Turn * _settings.RotationSpeed;
         }
     }
 }

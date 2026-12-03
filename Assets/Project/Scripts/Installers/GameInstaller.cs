@@ -5,11 +5,13 @@ using Project.Scripts.Game.AI.Core.StateMachine.States.Factories.Impls;
 using Project.Scripts.Game.AI.Core.StateMachine.States.Impls;
 using Project.Scripts.Game.AI.MovementStrategies.Factories;
 using Project.Scripts.Game.AI.MovementStrategies.Factories.Impls;
+using Project.Scripts.Game.Arena.Services.Impls;
 using Project.Scripts.Game.Player.Inputs;
 using Project.Scripts.Game.Player.Inputs.Impls;
 using Project.Scripts.Game.Player.Services;
 using Project.Scripts.Game.Player.Services.Impls;
 using Project.Scripts.Game.Units.Factories;
+using Project.Scripts.Game.Units.Services.Spawn;
 using Zenject;
 
 namespace Project.Scripts.Installers
@@ -20,11 +22,8 @@ namespace Project.Scripts.Installers
         {
             BindEnemyAI();
             BindPlayer();
-
-            Container.Bind<UnitFactory>().AsSingle();
-            Container.BindInterfacesTo<SmoothTurnMovementStrategyFactory>().AsSingle();
-            Container.Bind<AIUnitFactory>().AsSingle();
-            Container.Bind<PlayerUnitFactory>().AsSingle();
+            BindUnits();
+            BindArena();
         }
 
         private void BindEnemyAI()
@@ -41,13 +40,29 @@ namespace Project.Scripts.Installers
                 .AsTransient();
 
             Container.BindInterfacesAndSelfTo<AIStateFactoryRegistry>().AsSingle();
-            Container.BindInterfacesTo<AIUpdateService>().AsSingle();
+            Container.BindInterfacesAndSelfTo<AIUpdateService>().AsSingle();
+
+            Container.BindInterfacesTo<SmoothTurnMovementStrategyFactory>().AsSingle();
         }
 
         private void BindPlayer()
         {
             Container.BindInterfacesTo<UnityInputProvider>().AsSingle();
-            Container.BindInterfacesTo<PlayerUpdateService>().AsSingle();
+            Container.BindInterfacesAndSelfTo<PlayerUpdateService>().AsSingle();
+        }
+
+        private void BindUnits()
+        {
+            Container.Bind<UnitFactory>().AsSingle();
+            Container.Bind<AIUnitFactory>().AsSingle();
+            Container.Bind<PlayerUnitFactory>().AsSingle();
+            Container.BindInterfacesAndSelfTo<PlayerSpawnService>().AsSingle();
+            Container.BindInterfacesAndSelfTo<EnemySpawnService>().AsSingle();
+        }
+
+        private void BindArena()
+        {
+            Container.BindInterfacesTo<SpawnPointProvider>().AsSingle();
         }
     }
 }

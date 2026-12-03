@@ -1,5 +1,7 @@
 using Project.Scripts.Game.Player.Inputs;
 using Project.Scripts.Game.Units.Control;
+using Project.Scripts.Game.Units.Control.Commands;
+using UnityEngine;
 
 namespace Project.Scripts.Game.Player.Controllers.Impls
 {
@@ -24,18 +26,18 @@ namespace Project.Scripts.Game.Player.Controllers.Impls
         {
             _moveInput = _inputProvider.GetMoveInput();
             _turnInput = _inputProvider.GetTurnInput();
-
             _fireRequested |= _inputProvider.GetFireInput();
         }
 
         public void FixedTick()
         {
-            var command = new UnitActionCommand(
-                _moveInput,
-                _turnInput,
-                _fireRequested);
+            var turnInput = Mathf.Approximately(_moveInput, 0f)
+                ? 0f
+                : _turnInput;
 
-            _fireRequested = false;
+            var command = new UnitMovementCommand(
+                _moveInput,
+                turnInput);
 
             _unitMovement.ApplyCommand(command);
         }

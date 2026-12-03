@@ -1,7 +1,7 @@
 using Project.Scripts.Game.AI.Enums;
 using UnityEngine;
 
-namespace Project.Scripts.Game.AI.Structs
+namespace Project.Scripts.Game.AI.Models
 {
     public struct AIMovementIntent
     {

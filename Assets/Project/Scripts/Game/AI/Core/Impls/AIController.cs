@@ -1,13 +1,14 @@
 using Project.Scripts.Game.AI.Core.StateMachine;
 using Project.Scripts.Game.AI.Core.StateMachine.States;
 using Project.Scripts.Game.AI.Core.StateMachine.States.Enums;
+using Project.Scripts.Game.AI.Models;
 using Project.Scripts.Game.AI.MovementStrategies;
-using Project.Scripts.Game.AI.Structs;
 using Project.Scripts.Game.Units.Control;
+using UnityEngine;
 
 namespace Project.Scripts.Game.AI.Core.Impls
 {
-    public class AIController : IAIController, IAIContext
+public class AIController : IAIController, IAIContext
 {
     private readonly IAIStateMachine _stateMachine;
     private readonly AIStateFactoryRegistry _stateFactoryRegistry;
@@ -15,8 +16,12 @@ namespace Project.Scripts.Game.AI.Core.Impls
     private readonly IUnitMovement _unitMovement;
     private readonly AIUpdateService _updateService;
 
+    private EAIStateId _currentStateId;
+    private bool _hasCurrentState;
     private bool _isInitialized;
     private bool _isDisposed;
+
+    public Vector2 ForwardDirection => _unitMovement.ForwardDirection;
 
     public AIController(
         IAIStateMachine stateMachine,
@@ -45,7 +50,10 @@ namespace Project.Scripts.Game.AI.Core.Impls
 
     public void HandleCollision()
     {
-        if (_isDisposed)
+        if (_isDisposed || !_isInitialized)
+            return;
+
+        if (_currentStateId == EAIStateId.CollisionTurn)
             return;
 
         ChangeState(EAIStateId.CollisionTurn);
@@ -56,11 +64,14 @@ namespace Project.Scripts.Game.AI.Core.Impls
         if (_isDisposed)
             return;
 
-        var command = _movementStrategy.CalculateCommand(
+        var result = _movementStrategy.CalculateCommand(
             _unitMovement.ForwardDirection,
             deltaTime);
 
-        _unitMovement.ApplyCommand(command);
+        _unitMovement.ApplyCommand(result.Command);
+
+        if (result.IsIntentCompleted)
+            OnIntentCompleted();
     }
 
     public void SetMovementIntent(AIMovementIntent intent)
@@ -70,8 +81,24 @@ namespace Project.Scripts.Game.AI.Core.Impls
 
     public void ChangeState(EAIStateId stateId)
     {
+        if (_isDisposed)
+            return;
+
+        if (_hasCurrentState && _currentStateId == stateId)
+            return;
+
         var state = _stateFactoryRegistry.Create(stateId, this);
+
         _stateMachine.ChangeState(state);
+
+        _currentStateId = stateId;
+        _hasCurrentState = true;
+    }
+
+    private void OnIntentCompleted()
+    {
+        if (_currentStateId == EAIStateId.CollisionTurn)
+            ChangeState(EAIStateId.Wandering);
     }
 
     public void Dispose()

@@ -1,28 +1,26 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Zenject;
 
 namespace Project.Scripts.Game.AI.Core.Impls
 {
-    public class AIUpdateService : IAIUpdateService, IFixedTickable
+    public class AIUpdateService : IFixedTickable
     {
         private readonly HashSet<IAIController> _controllers = new();
 
-        public void Register(IAIController controller)
-        {
+        public void Register(IAIController controller) =>
             _controllers.Add(controller);
-        }
 
-        public void Unregister(IAIController controller)
-        {
+        public void Unregister(IAIController controller) =>
             _controllers.Remove(controller);
-        }
 
         public void FixedTick()
         {
-            foreach (var controller in _controllers)
+            foreach (var controller in _controllers.ToArray())
             {
-                controller.FixedTick(Time.fixedDeltaTime);
+                if (_controllers.Contains(controller))
+                    controller.FixedTick(Time.fixedDeltaTime);
             }
         }
     }

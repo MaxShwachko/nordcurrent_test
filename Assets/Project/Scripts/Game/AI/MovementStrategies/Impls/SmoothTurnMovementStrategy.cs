@@ -1,7 +1,8 @@
 using System;
 using Project.Scripts.Game.AI.Enums;
-using Project.Scripts.Game.AI.Structs;
+using Project.Scripts.Game.AI.Models;
 using Project.Scripts.Game.Units.Control;
+using Project.Scripts.Game.Units.Control.Commands;
 using Project.Scripts.Settings;
 using UnityEngine;
 
@@ -16,14 +17,12 @@ public class SmoothTurnMovementStrategy : IAIMovementStrategy
 
     private AIMovementIntent _intent;
 
-    public SmoothTurnMovementStrategy(
-        UnitSettings unitSettings,
-        AISettings aiSettings)
+    public SmoothTurnMovementStrategy(UnitSettings unitSettings, AISettings aiSettings)
     {
         _unitSettings = unitSettings;
         _aiSettings = aiSettings;
 
-        ValidateConfig();
+        ValidateSettings();
     }
 
     public void SetIntent(AIMovementIntent intent)
@@ -31,76 +30,75 @@ public class SmoothTurnMovementStrategy : IAIMovementStrategy
         _intent = intent;
     }
 
-    public UnitActionCommand CalculateCommand(
-        Vector2 currentDirection,
-        float deltaTime)
+    public AIMovementResult CalculateCommand(Vector2 currentDirection, float deltaTime)
     {
         if (deltaTime <= 0f || currentDirection.sqrMagnitude < 0.0001f)
-            return CreateCommand(0f, 0f);
+            return CreateResult(0f, 0f);
 
-        var angle = Vector2.SignedAngle(
-            currentDirection,
-            _intent.TargetDirection);
+        var angle = Vector2.SignedAngle(currentDirection, _intent.TargetDirection);
 
         if (Mathf.Abs(angle) <= AngleTolerance)
         {
-            return CreateCommand(
-                _intent.Mode == EAIMovementMode.Moving ? 1f : 0f,
-                0f);
+            var movement = _intent.Mode == EAIMovementMode.Moving ? 1f : 0f;
+            var completed = _intent.Mode == EAIMovementMode.TurningInPlace;
+
+            return CreateResult(movement, 0f, completed);
         }
 
         var direction = Mathf.Sign(angle);
-        var maxAngularSpeed = _unitSettings.RotationSpeed;
-
         float angularSpeed;
         float move;
 
         switch (_intent.Mode)
         {
             case EAIMovementMode.Moving:
-                angularSpeed =
-                    _unitSettings.MovementSpeed /
-                    _aiSettings.TurnRadius *
-                    Mathf.Rad2Deg;
-
+                angularSpeed = _unitSettings.MovementSpeed /
+                               _aiSettings.TurnRadius *
+                               Mathf.Rad2Deg;
                 move = 1f;
                 break;
 
             case EAIMovementMode.TurningInPlace:
-                angularSpeed = _aiSettings.RotationSpeed;
+                angularSpeed = Mathf.Min(
+                    _aiSettings.RotationSpeed,
+                    Mathf.Abs(angle) / deltaTime);
+
                 move = 0f;
                 break;
 
             default:
-                return CreateCommand(0f, 0f);
+                return CreateResult(0f, 0f);
         }
 
-        angularSpeed = Mathf.Min(angularSpeed, Mathf.Abs(angle) / deltaTime);
+        var turn = direction * angularSpeed / _unitSettings.RotationSpeed;
 
-        var turn = direction * angularSpeed / maxAngularSpeed;
-
-        return CreateCommand(move, turn);
+        return CreateResult(move, turn);
     }
 
-    private UnitActionCommand CreateCommand(float move, float turn) => new(move, turn, false);
+    private AIMovementResult CreateResult(
+        float move,
+        float turn,
+        bool completed = false)
+    {
+        var command = new UnitMovementCommand(move, turn);
 
-    private void ValidateConfig()
+        return new AIMovementResult(command, completed);
+    }
+
+    private void ValidateSettings()
     {
         if (_unitSettings.MovementSpeed <= 0f)
-            throw new ArgumentOutOfRangeException(
-                nameof(_unitSettings.MovementSpeed));
+            throw new ArgumentOutOfRangeException(nameof(_unitSettings.MovementSpeed));
 
         if (_unitSettings.RotationSpeed <= 0f)
-            throw new ArgumentOutOfRangeException(
-                nameof(_unitSettings.RotationSpeed));
+            throw new ArgumentOutOfRangeException(nameof(_unitSettings.RotationSpeed));
 
         if (_aiSettings.TurnRadius <= 0f)
-            throw new ArgumentOutOfRangeException(
-                nameof(_aiSettings.TurnRadius));
+            throw new ArgumentOutOfRangeException(nameof(_aiSettings.TurnRadius));
 
-        if (_aiSettings.RotationSpeed <= 0f)
-            throw new ArgumentOutOfRangeException(
-                nameof(_aiSettings.RotationSpeed));
+        if (_aiSettings.RotationSpeed <= 0f ||
+            _aiSettings.RotationSpeed > _unitSettings.RotationSpeed)
+            throw new ArgumentOutOfRangeException(nameof(_aiSettings.RotationSpeed));
 
         var requiredAngularSpeed =
             _unitSettings.MovementSpeed /
@@ -108,16 +106,8 @@ public class SmoothTurnMovementStrategy : IAIMovementStrategy
             Mathf.Rad2Deg;
 
         if (requiredAngularSpeed > _unitSettings.RotationSpeed)
-        {
-            throw new InvalidOperationException(
+            throw new ArgumentException(
                 "Unit rotation speed is insufficient for the configured turn radius.");
-        }
-
-        if (_aiSettings.RotationSpeed > _unitSettings.RotationSpeed)
-        {
-            throw new InvalidOperationException(
-                "AI rotation speed exceeds Unit rotation speed.");
-        }
     }
 }
 }

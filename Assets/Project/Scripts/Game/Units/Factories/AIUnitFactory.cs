@@ -1,4 +1,6 @@
+using Project.Scripts.Game.AI.Core;
 using Project.Scripts.Game.AI.Core.Impls;
+using Project.Scripts.Game.AI.Core.StateMachine;
 using Project.Scripts.Game.AI.Core.StateMachine.Impls;
 using Project.Scripts.Game.AI.Core.StateMachine.States;
 using Project.Scripts.Game.AI.MovementStrategies.Factories;
@@ -45,15 +47,18 @@ namespace Project.Scripts.Game.Units.Factories
                 position,
                 rotation);
 
+            IAIStateMachine stateMachine = null;
+            IAIController controller = null;
+
             try
             {
-                var stateMachine = new AIStateMachine();
+                stateMachine = new AIStateMachine();
 
                 var movementStrategy = _movementStrategyFactory.Create(
                     _enemySettings,
                     _aiSettings);
 
-                var controller = new AIController(
+                controller = new AIController(
                     stateMachine,
                     _stateFactoryRegistry,
                     movementStrategy,
@@ -66,7 +71,13 @@ namespace Project.Scripts.Game.Units.Factories
             }
             catch
             {
+                if (controller != null)
+                    controller.Dispose();
+                else
+                    stateMachine?.Dispose();
+
                 unit.Dispose();
+
                 throw;
             }
         }

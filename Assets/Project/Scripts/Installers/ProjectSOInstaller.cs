@@ -9,27 +9,30 @@ namespace Project.Scripts.Installers
     {
         [SerializeField] private GameSettings _gameSettings;
         [SerializeField] private AISettings _aiSettings;
+        [SerializeField] private UnitPrefabSettings _unitPrefabSettings;
+        [SerializeField] private SpawnSettings _spawnSettings;
         [SerializeField] private UnitSettings _playerUnitSettings;
         [SerializeField] private UnitSettings _enemyUnitSettings;
-        [SerializeField] private UnitPrefabSettings _unitPrefabSettings;
 
         public override void InstallBindings()
         {
             BindScriptableObject(_gameSettings);
             BindScriptableObject(_aiSettings);
             BindScriptableObject(_unitPrefabSettings);
+            BindScriptableObject(_spawnSettings);
             BindScriptableObject(_playerUnitSettings, "PlayerSettings");
             BindScriptableObject(_enemyUnitSettings, "EnemySettings");
         }
 
         private void BindScriptableObject<T>(T scriptableObject) where T: ScriptableObject
         {
-            Container.BindInterfacesTo<T>().FromScriptableObject(scriptableObject).AsSingle();
+            Container.BindInterfacesAndSelfTo<T>().FromScriptableObject(scriptableObject).AsSingle();
         }
 
-        private void BindScriptableObject<T>(T scriptableObject, string id) where T: ScriptableObject
+        private void BindScriptableObject<T>(T scriptableObject, string id)
+            where T : ScriptableObject
         {
-            Container.BindInterfacesAndSelfTo<T>().FromScriptableObject(scriptableObject).AsTransient().WithConcreteId(id);
+            Container.Bind<T>().WithId(id).FromScriptableObject(scriptableObject).AsTransient();
         }
     }
 }

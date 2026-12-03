@@ -1,3 +1,4 @@
+using Project.Scripts.Game.Units.Control.Commands;
 using UnityEngine;
 
 namespace Project.Scripts.Game.Units.Control
@@ -6,6 +7,6 @@ namespace Project.Scripts.Game.Units.Control
     {
         Vector2 ForwardDirection { get; }
 
-        void ApplyCommand(UnitActionCommand command);
+        void ApplyCommand(UnitMovementCommand command);
     }
 }

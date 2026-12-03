@@ -1,3 +1,5 @@
+using System;
+using Project.Scripts.Game.UI.Enums;
 using UnityEngine;
 
 namespace Project.Scripts.Game.UI
@@ -9,5 +11,15 @@ namespace Project.Scripts.Game.UI
 
         public Rigidbody2D Rigidbody => _rigidbody;
         public Collider2D Collider => _collider;
+
+        public event Action<CollisionTargetView> CollisionEntered;
+
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            var target = collision.collider.GetComponentInParent<CollisionTargetView>();
+
+            if (target != null)
+                CollisionEntered?.Invoke(target);
+        }
     }
 }
