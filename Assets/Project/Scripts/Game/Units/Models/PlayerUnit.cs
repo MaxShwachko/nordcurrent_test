@@ -1,7 +1,8 @@
 using System;
+using Project.Scripts.Game.Collisions.Enums;
+using Project.Scripts.Game.Collisions.Views;
 using Project.Scripts.Game.Player.Controllers;
 using Project.Scripts.Game.Player.Services.Impls;
-using Project.Scripts.Game.UI.Enums;
 
 namespace Project.Scripts.Game.Units.Models
 {

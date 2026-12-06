@@ -1,3 +1,4 @@
+using Project.Scripts.Game.Collisions.Views;
 using Project.Scripts.Settings;
 using UnityEngine;
 using Zenject;
@@ -13,6 +14,9 @@ namespace Project.Scripts.Installers
         [SerializeField] private SpawnSettings _spawnSettings;
         [SerializeField] private UnitSettings _playerUnitSettings;
         [SerializeField] private UnitSettings _enemyUnitSettings;
+        [SerializeField] private ArenaSettings _arenaSettings;
+        [SerializeField] private SpriteRenderer _arenaFloorPrefab;
+        [SerializeField] private CollisionTargetView _arenaWallPrefab;
 
         public override void InstallBindings()
         {
@@ -20,8 +24,11 @@ namespace Project.Scripts.Installers
             BindScriptableObject(_aiSettings);
             BindScriptableObject(_unitPrefabSettings);
             BindScriptableObject(_spawnSettings);
+            BindScriptableObject(_arenaSettings);
             BindScriptableObject(_playerUnitSettings, "PlayerSettings");
             BindScriptableObject(_enemyUnitSettings, "EnemySettings");
+            BindFromPrefab(_arenaFloorPrefab, "ArenaFloor");
+            BindFromPrefab(_arenaWallPrefab, "ArenaWall");
         }
 
         private void BindScriptableObject<T>(T scriptableObject) where T: ScriptableObject
@@ -33,6 +40,11 @@ namespace Project.Scripts.Installers
             where T : ScriptableObject
         {
             Container.Bind<T>().WithId(id).FromScriptableObject(scriptableObject).AsTransient();
+        }
+
+        private void BindFromPrefab<T>(T prefab, string id)
+        {
+            Container.BindInstance(prefab).WithId(id);
         }
     }
 }

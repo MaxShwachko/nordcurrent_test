@@ -9,7 +9,7 @@ using Zenject;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
-    public sealed class PlayerSpawnService : IInitializable, IDisposable
+    public sealed class PlayerSpawnService : IDisposable
     {
         private readonly PlayerUnitFactory _playerUnitFactory;
         private readonly ISpawnPointProvider _spawnPointProvider;
@@ -29,12 +29,7 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             _spawnSettings = spawnSettings;
         }
 
-        public void Initialize()
-        {
-            SpawnPlayer();
-        }
-
-        private void SpawnPlayer()
+        public void SpawnPlayer()
         {
             if (_isDisposed) return;
 

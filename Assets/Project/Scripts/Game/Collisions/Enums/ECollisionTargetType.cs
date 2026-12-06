@@ -1,4 +1,4 @@
-namespace Project.Scripts.Game.UI.Enums
+namespace Project.Scripts.Game.Collisions.Enums
 {
     public enum ECollisionTargetType
     {

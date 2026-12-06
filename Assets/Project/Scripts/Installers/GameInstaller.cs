@@ -5,7 +5,9 @@ using Project.Scripts.Game.AI.Core.StateMachine.States.Factories.Impls;
 using Project.Scripts.Game.AI.Core.StateMachine.States.Impls;
 using Project.Scripts.Game.AI.MovementStrategies.Factories;
 using Project.Scripts.Game.AI.MovementStrategies.Factories.Impls;
+using Project.Scripts.Game.Arena.Factories;
 using Project.Scripts.Game.Arena.Services.Impls;
+using Project.Scripts.Game.Core.Services;
 using Project.Scripts.Game.Player.Inputs;
 using Project.Scripts.Game.Player.Inputs.Impls;
 using Project.Scripts.Game.Player.Services;
@@ -24,6 +26,8 @@ namespace Project.Scripts.Installers
             BindPlayer();
             BindUnits();
             BindArena();
+            
+            Container.BindInterfacesTo<GameService>().AsSingle();
         }
 
         private void BindEnemyAI()
@@ -53,9 +57,9 @@ namespace Project.Scripts.Installers
 
         private void BindUnits()
         {
-            Container.Bind<UnitFactory>().AsSingle();
-            Container.Bind<AIUnitFactory>().AsSingle();
-            Container.Bind<PlayerUnitFactory>().AsSingle();
+            Container.BindInterfacesAndSelfTo<UnitFactory>().AsSingle();
+            Container.BindInterfacesAndSelfTo<AIUnitFactory>().AsSingle();
+            Container.BindInterfacesAndSelfTo<PlayerUnitFactory>().AsSingle();
             Container.BindInterfacesAndSelfTo<PlayerSpawnService>().AsSingle();
             Container.BindInterfacesAndSelfTo<EnemySpawnService>().AsSingle();
         }
@@ -63,6 +67,7 @@ namespace Project.Scripts.Installers
         private void BindArena()
         {
             Container.BindInterfacesTo<SpawnPointProvider>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ArenaFactory>().AsSingle();
         }
     }
 }

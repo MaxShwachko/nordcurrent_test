@@ -1,8 +1,8 @@
 using System;
-using Project.Scripts.Game.UI.Enums;
+using Project.Scripts.Game.Collisions.Views;
 using UnityEngine;
 
-namespace Project.Scripts.Game.UI
+namespace Project.Scripts.Game.Units.Views
 {
     public class UnitView : MonoBehaviour
     {

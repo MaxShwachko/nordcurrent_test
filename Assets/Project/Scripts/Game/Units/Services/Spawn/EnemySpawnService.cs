@@ -10,7 +10,7 @@ using Zenject;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
-    public sealed class EnemySpawnService : IInitializable, IDisposable
+    public sealed class EnemySpawnService : IDisposable
     {
         private readonly AIUnitFactory _unitFactory;
         private readonly ISpawnPointProvider _spawnPointProvider;
@@ -31,7 +31,7 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             _spawnSettings = spawnSettings;
         }
 
-        public void Initialize()
+        public void SpawnEnemies()
         {
             for (var i = 0; i < _spawnSettings.InitialEnemyCount; i++)
                 SpawnEnemy();

@@ -1,6 +1,6 @@
-using Project.Scripts.Game.UI;
 using Project.Scripts.Game.Units.Control.Impls;
 using Project.Scripts.Game.Units.Models;
+using Project.Scripts.Game.Units.Views;
 using Project.Scripts.Settings;
 using UnityEngine;
 using Zenject;

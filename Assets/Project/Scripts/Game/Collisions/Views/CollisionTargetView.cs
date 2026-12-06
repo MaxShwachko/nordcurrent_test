@@ -1,6 +1,7 @@
+using Project.Scripts.Game.Collisions.Enums;
 using UnityEngine;
 
-namespace Project.Scripts.Game.UI.Enums
+namespace Project.Scripts.Game.Collisions.Views
 {
     public class CollisionTargetView : MonoBehaviour
     {

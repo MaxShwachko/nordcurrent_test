@@ -1,4 +1,4 @@
-using Project.Scripts.Game.UI;
+using Project.Scripts.Game.Units.Views;
 using UnityEngine;
 
 namespace Project.Scripts.Settings

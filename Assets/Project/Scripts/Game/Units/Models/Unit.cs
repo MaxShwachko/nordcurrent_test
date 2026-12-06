@@ -1,6 +1,6 @@
 using System;
-using Project.Scripts.Game.UI;
 using Project.Scripts.Game.Units.Control;
+using Project.Scripts.Game.Units.Views;
 using Object = UnityEngine.Object;
 
 namespace Project.Scripts.Game.Units.Models

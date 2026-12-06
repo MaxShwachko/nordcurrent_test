@@ -1,6 +1,7 @@
 using System;
 using Project.Scripts.Game.AI.Core;
-using Project.Scripts.Game.UI.Enums;
+using Project.Scripts.Game.Collisions.Enums;
+using Project.Scripts.Game.Collisions.Views;
 
 namespace Project.Scripts.Game.Units.Models
 {
