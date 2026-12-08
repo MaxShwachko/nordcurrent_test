@@ -53,6 +53,17 @@ namespace Project.Scripts.Game.Arena.Services.Impls
         };
     }
 
+    public float GetPlayerSpawnRotation(Vector2 position)
+    {
+        if (!_isInitialized)
+        {
+            throw new InvalidOperationException(
+                "SpawnPointProvider has not been initialized.");
+        }
+
+        return position.y > _bounds.center.y ? 180f : 0f;
+    }
+
     private Vector2 GetRandomCornerPosition()
     {
         var x = UnityEngine.Random.Range(0, 2) == 0

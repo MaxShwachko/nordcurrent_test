@@ -33,10 +33,10 @@ namespace Project.Scripts.Game.Units.Services.Spawn
         {
             if (_isDisposed) return;
 
-            var position = _spawnPointProvider.GetRandomSpawnPosition(
-                ESpawnZone.Corners);
+            var position = _spawnPointProvider.GetRandomSpawnPosition(ESpawnZone.Corners);
+            var rotation = _spawnPointProvider.GetPlayerSpawnRotation(position);
 
-            _playerUnit = _playerUnitFactory.Create(position, 0f);
+            _playerUnit = _playerUnitFactory.Create(position, rotation);
             _playerUnit.Died += OnPlayerDied;
         }
 

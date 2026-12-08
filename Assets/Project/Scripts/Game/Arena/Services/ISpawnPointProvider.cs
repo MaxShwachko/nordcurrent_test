@@ -8,5 +8,6 @@ namespace Project.Scripts.Game.Arena.Services
     {
         void Initialize(ArenaView arenaView);
         Vector2 GetRandomSpawnPosition(ESpawnZone zone);
+        float GetPlayerSpawnRotation(Vector2 position);
     }
 }
