@@ -5,7 +5,6 @@ using Project.Scripts.Game.Arena.Services;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Models;
 using Project.Scripts.Settings;
-using Zenject;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
@@ -18,6 +17,8 @@ namespace Project.Scripts.Game.Units.Services.Spawn
         private PlayerUnit _playerUnit;
         private Tween _respawnTween;
         private bool _isDisposed;
+
+        public event Action PlayerDied;
 
         public PlayerSpawnService(
             PlayerUnitFactory playerUnitFactory,
@@ -33,11 +34,24 @@ namespace Project.Scripts.Game.Units.Services.Spawn
         {
             if (_isDisposed) return;
 
-            var position = _spawnPointProvider.GetRandomSpawnPosition(ESpawnZone.Corners);
+            var position = _spawnPointProvider.GetRandomSpawnPosition(
+                ESpawnZone.Corners);
+
             var rotation = _spawnPointProvider.GetPlayerSpawnRotation(position);
 
             _playerUnit = _playerUnitFactory.Create(position, rotation);
             _playerUnit.Died += OnPlayerDied;
+        }
+
+        public void ScheduleRespawn()
+        {
+            if (_isDisposed) return;
+
+            _respawnTween?.Kill();
+
+            _respawnTween = DOVirtual.DelayedCall(
+                _spawnSettings.PlayerRespawnDelay,
+                SpawnPlayer, false);
         }
 
         private void OnPlayerDied()
@@ -46,9 +60,7 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             _playerUnit.Dispose();
             _playerUnit = null;
 
-            _respawnTween = DOVirtual.DelayedCall(
-                _spawnSettings.PlayerRespawnDelay,
-                SpawnPlayer, false);
+            PlayerDied?.Invoke();
         }
 
         public void Dispose()

@@ -6,7 +6,6 @@ using Project.Scripts.Game.Arena.Services;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Models;
 using Project.Scripts.Settings;
-using Zenject;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
@@ -20,6 +19,8 @@ namespace Project.Scripts.Game.Units.Services.Spawn
         private readonly HashSet<Tween> _respawnTweens = new();
 
         private bool _isDisposed;
+
+        public event Action EnemyKilled;
 
         public EnemySpawnService(
             AIUnitFactory unitFactory,
@@ -58,6 +59,8 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
             _units.Remove(enemy);
             enemy.Dispose();
+
+            EnemyKilled?.Invoke();
 
             Tween tween = null;
 

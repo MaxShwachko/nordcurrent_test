@@ -5,8 +5,10 @@ namespace Project.Scripts.Settings
     [CreateAssetMenu(menuName = "Settings/GameSettings", fileName = "GameSettings")]
     public class GameSettings : ScriptableObject
     {
-        [SerializeField] private int _testField;
+        [SerializeField, Min(1)] private int _initialLives = 3;
+        [SerializeField, Min(0)] private int _enemyKillScore = 100;
 
-        public int TestField => _testField;
+        public int InitialLives => _initialLives;
+        public int EnemyKillScore => _enemyKillScore;
     }    
 }

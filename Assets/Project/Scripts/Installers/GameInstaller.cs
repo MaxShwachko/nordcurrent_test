@@ -10,6 +10,8 @@ using Project.Scripts.Game.Collisions.Views;
 using Project.Scripts.Game.Core.Services;
 using Project.Scripts.Game.Player.Inputs.Impls;
 using Project.Scripts.Game.Player.Services.Impls;
+using Project.Scripts.Game.UI.Controllers.Impls;
+using Project.Scripts.Game.UI.Views.Impls;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Services.Spawn;
 using Project.Scripts.Game.Weapon.Views;
@@ -21,9 +23,12 @@ namespace Project.Scripts.Installers
     public class GameInstaller : MonoInstaller
     {
         [SerializeField] private Camera _camera;
+        [SerializeField] private Transform _canvas;
         [SerializeField] private ProjectileView _projectilePrefab;
         [SerializeField] private SpriteRenderer _arenaFloorPrefab;
         [SerializeField] private CollisionTargetView _arenaWallPrefab;
+        [SerializeField] private HUDView _hudView;
+        [SerializeField] private GameOverView _gameOverView;
 
         public override void InstallBindings()
         {
@@ -33,14 +38,7 @@ namespace Project.Scripts.Installers
             BindArena();
             BindWeapons();
             BindCoreGameplay();
-        }
-
-        private void BindWeapons()
-        {
-            Container.BindMemoryPool<ProjectileView, ProjectileView.Pool>()
-                .WithInitialSize(10)
-                .FromComponentInNewPrefab(_projectilePrefab)
-                .UnderTransformGroup("Projectiles");
+            BindUI();
         }
 
         private void BindEnemyAI()
@@ -88,9 +86,35 @@ namespace Project.Scripts.Installers
 
         private void BindCoreGameplay()
         {
-            Container.BindInterfacesTo<GameService>().AsSingle();
+            Container.BindInterfacesAndSelfTo<GameService>().AsSingle();
             Container.BindInstance(_camera);
             Container.BindInterfacesAndSelfTo<CameraController>().AsSingle();
+        }
+
+        private void BindWeapons()
+        {
+            Container.BindMemoryPool<ProjectileView, ProjectileView.Pool>()
+                .WithInitialSize(10)
+                .FromComponentInNewPrefab(_projectilePrefab)
+                .UnderTransformGroup("Projectiles");
+        }
+
+        private void BindUI()
+        {
+            Container.BindInterfacesAndSelfTo<HUDView>()
+                .FromComponentInNewPrefab(_hudView)
+                .UnderTransform(_canvas)
+                .AsSingle();
+
+            Container.BindInterfacesAndSelfTo<GameOverView>()
+                .FromComponentInNewPrefab(_gameOverView)
+                .UnderTransform(_canvas)
+                .AsSingle();
+
+            Container.BindInterfacesTo<HUDController>().AsSingle();
+            Container.BindInterfacesTo<GameOverController>().AsSingle();
+
+            // Container.BindInterfacesTo<WindowsService>().AsSingle();
         }
     }
 }
