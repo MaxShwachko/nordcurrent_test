@@ -20,8 +20,10 @@ public class AIController : IAIController, IAIContext
     private bool _hasCurrentState;
     private bool _isInitialized;
     private bool _isDisposed;
+    private Vector2 _collisionNormal;
 
     public Vector2 ForwardDirection => _unitMovement.ForwardDirection;
+    public Vector2 CollisionNormal => _collisionNormal;
 
     public AIController(
         IAIStateMachine stateMachine,
@@ -48,17 +50,6 @@ public class AIController : IAIController, IAIContext
         ChangeState(EAIStateId.Wandering);
     }
 
-    public void HandleCollision()
-    {
-        if (_isDisposed || !_isInitialized)
-            return;
-
-        if (_currentStateId == EAIStateId.CollisionTurn)
-            return;
-
-        ChangeState(EAIStateId.CollisionTurn);
-    }
-
     public void FixedTick(float deltaTime)
     {
         if (_isDisposed)
@@ -79,6 +70,19 @@ public class AIController : IAIController, IAIContext
         _movementStrategy.SetIntent(intent);
     }
 
+    public void HandleCollision(Vector2 collisionNormal)
+    {
+        if (_isDisposed || !_isInitialized)
+            return;
+
+        if (_currentStateId == EAIStateId.CollisionTurn)
+            return;
+
+        _collisionNormal = collisionNormal.normalized;
+
+        ChangeState(EAIStateId.CollisionTurn);
+    }
+
     public void ChangeState(EAIStateId stateId)
     {
         if (_isDisposed)
@@ -87,18 +91,31 @@ public class AIController : IAIController, IAIContext
         if (_hasCurrentState && _currentStateId == stateId)
             return;
 
+        var previousState = _hasCurrentState
+            ? _currentStateId.ToString()
+            : "None";
+
         var state = _stateFactoryRegistry.Create(stateId, this);
 
         _stateMachine.ChangeState(state);
 
         _currentStateId = stateId;
         _hasCurrentState = true;
+
+        Debug.Log(
+            $"[{Time.fixedTime:F2}] AI STATE CHANGED: " +
+            $"{previousState} -> {stateId}.");
     }
 
     private void OnIntentCompleted()
     {
-        if (_currentStateId == EAIStateId.CollisionTurn)
-            ChangeState(EAIStateId.Wandering);
+        if (_currentStateId != EAIStateId.CollisionTurn)
+            return;
+
+        Debug.Log(
+            $"[{Time.fixedTime:F2}] AI TURN COMPLETED.");
+
+        ChangeState(EAIStateId.Wandering);
     }
 
     public void Dispose()

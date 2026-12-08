@@ -7,6 +7,8 @@ namespace Project.Scripts.Game.AI.Core.StateMachine.States.Impls
 {
     public class CollisionTurnState : IAIState
     {
+        private const float PerpendicularThreshold = 0.95f;
+
         public class Factory : PlaceholderFactory<IAIContext, CollisionTurnState> { }
 
         private readonly IAIContext _context;
@@ -16,12 +18,28 @@ namespace Project.Scripts.Game.AI.Core.StateMachine.States.Impls
             _context = context;
         }
 
+
         public void Enter()
         {
-            var angle = Random.Range(0f, 360f);
+            var forward = _context.ForwardDirection;
+            var normal = _context.CollisionNormal;
 
-            var direction =
-                Quaternion.Euler(0f, 0f, angle) * Vector2.up;
+            Vector2 direction;
+
+            if (Mathf.Abs(Vector2.Dot(forward, normal)) >= PerpendicularThreshold)
+            {
+                var angle = Random.Range(-90f, 90f);
+                direction = Quaternion.Euler(0f, 0f, angle) * normal;
+            }
+            else
+            {
+                direction = normal;
+            }
+
+            Debug.Log(
+                $"[{Time.fixedTime:F2}] AI COLLISION TURN: " +
+                $"Forward={forward}, Normal={normal}, " +
+                $"Dot={Vector2.Dot(forward, normal):F3}, Target={direction}");
 
             _context.SetMovementIntent(
                 new AIMovementIntent(

@@ -3,6 +3,7 @@ using Project.Scripts.Game.Collisions.Enums;
 using Project.Scripts.Game.Collisions.Views;
 using Project.Scripts.Game.Player.Controllers;
 using Project.Scripts.Game.Player.Services.Impls;
+using UnityEngine;
 
 namespace Project.Scripts.Game.Units.Models
 {
@@ -30,7 +31,7 @@ namespace Project.Scripts.Game.Units.Models
             Unit.View.CollisionEntered += OnCollisionEntered;
         }
 
-        private void OnCollisionEntered(CollisionTargetView target)
+        private void OnCollisionEntered(CollisionTargetView target, Vector2 normal)
         {
             if (_isDead || target.Type != ECollisionTargetType.AIUnit)
                 return;

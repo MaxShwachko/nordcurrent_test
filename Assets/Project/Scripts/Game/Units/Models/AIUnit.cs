@@ -2,6 +2,7 @@ using System;
 using Project.Scripts.Game.AI.Core;
 using Project.Scripts.Game.Collisions.Enums;
 using Project.Scripts.Game.Collisions.Views;
+using UnityEngine;
 
 namespace Project.Scripts.Game.Units.Models
 {
@@ -24,7 +25,9 @@ namespace Project.Scripts.Game.Units.Models
             Unit.View.CollisionEntered += OnCollisionEntered;
         }
 
-        private void OnCollisionEntered(CollisionTargetView target)
+        private void OnCollisionEntered(
+            CollisionTargetView target,
+            Vector2 collisionNormal)
         {
             if (_isDead || _isDisposed)
                 return;
@@ -34,7 +37,7 @@ namespace Project.Scripts.Game.Units.Models
                 case ECollisionTargetType.Player:
                 case ECollisionTargetType.AIUnit:
                 case ECollisionTargetType.Wall:
-                    _controller.HandleCollision();
+                    _controller.HandleCollision(collisionNormal);
                     break;
 
                 case ECollisionTargetType.Projectile:

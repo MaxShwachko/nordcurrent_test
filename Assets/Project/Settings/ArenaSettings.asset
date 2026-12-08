@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7b80839b8a2484499668da7e0d3a44e, type: 3}
   m_Name: ArenaSettings
   m_EditorClassIdentifier: 
-  _width: 40
-  _height: 40
+  _width: 20
+  _height: 20
   _wallThickness: 1
+  _spawnInset: 1

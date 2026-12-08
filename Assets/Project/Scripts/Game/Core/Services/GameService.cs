@@ -11,22 +11,26 @@ namespace Project.Scripts.Game.Core.Services
         private readonly ISpawnPointProvider _spawnPointProvider;
         private readonly PlayerSpawnService _playerSpawnService;
         private readonly EnemySpawnService _enemySpawnService;
+        private readonly CameraController _cameraController;
 
         public GameService(
             ArenaFactory arenaFactory,
             ISpawnPointProvider spawnPointProvider,
             PlayerSpawnService playerSpawnService,
-            EnemySpawnService enemySpawnService)
+            EnemySpawnService enemySpawnService,
+            CameraController cameraController)
         {
             _arenaFactory = arenaFactory;
             _spawnPointProvider = spawnPointProvider;
             _playerSpawnService = playerSpawnService;
             _enemySpawnService = enemySpawnService;
+            _cameraController = cameraController;
         }
 
         public void Initialize()
         {
             var arenaView = _arenaFactory.Create();
+            _cameraController.Configure(arenaView.Bounds);
 
             _spawnPointProvider.Initialize(arenaView);
 
