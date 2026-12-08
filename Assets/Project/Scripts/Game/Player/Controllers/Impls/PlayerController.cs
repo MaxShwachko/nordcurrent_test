@@ -1,6 +1,6 @@
 using Project.Scripts.Game.Player.Inputs;
-using Project.Scripts.Game.Units.Control;
 using Project.Scripts.Game.Units.Control.Commands;
+using Project.Scripts.Game.Units.Models;
 using UnityEngine;
 
 namespace Project.Scripts.Game.Player.Controllers.Impls
@@ -8,7 +8,7 @@ namespace Project.Scripts.Game.Player.Controllers.Impls
     public class PlayerController : IPlayerController
     {
         private readonly IInputProvider _inputProvider;
-        private readonly IUnitMovement _unitMovement;
+        private readonly Unit _unit;
 
         private float _moveInput;
         private float _turnInput;
@@ -16,10 +16,10 @@ namespace Project.Scripts.Game.Player.Controllers.Impls
 
         public PlayerController(
             IInputProvider inputProvider,
-            IUnitMovement unitMovement)
+            Unit unit)
         {
             _inputProvider = inputProvider;
-            _unitMovement = unitMovement;
+            _unit = unit;
         }
 
         public void CaptureInput()
@@ -35,11 +35,13 @@ namespace Project.Scripts.Game.Player.Controllers.Impls
                 ? 0f
                 : _turnInput;
 
-            var command = new UnitMovementCommand(
-                _moveInput,
-                turnInput);
+            var movementCommand = new UnitMovementCommand(_moveInput, turnInput);
+            var fireCommand = new UnitFireCommand(_fireRequested);
 
-            _unitMovement.ApplyCommand(command);
+            _unit.Movement.ApplyCommand(movementCommand);
+            _unit.Weapon.ApplyCommand(fireCommand);
+
+            _fireRequested = false;
         }
     }
 }

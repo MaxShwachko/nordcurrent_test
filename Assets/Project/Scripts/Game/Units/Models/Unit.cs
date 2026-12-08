@@ -9,13 +9,18 @@ namespace Project.Scripts.Game.Units.Models
     {
         public UnitView View { get; }
         public IUnitMovement Movement { get; }
+        public IUnitWeapon Weapon { get; }
 
         private bool _isDisposed;
 
-        public Unit(UnitView view, IUnitMovement movement)
+        public Unit(
+            UnitView view,
+            IUnitMovement movement,
+            IUnitWeapon weapon)
         {
             View = view;
             Movement = movement;
+            Weapon = weapon;
         }
 
         public void Dispose()

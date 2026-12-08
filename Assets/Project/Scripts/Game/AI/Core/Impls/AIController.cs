@@ -101,19 +101,12 @@ public class AIController : IAIController, IAIContext
 
         _currentStateId = stateId;
         _hasCurrentState = true;
-
-        Debug.Log(
-            $"[{Time.fixedTime:F2}] AI STATE CHANGED: " +
-            $"{previousState} -> {stateId}.");
     }
 
     private void OnIntentCompleted()
     {
         if (_currentStateId != EAIStateId.CollisionTurn)
             return;
-
-        Debug.Log(
-            $"[{Time.fixedTime:F2}] AI TURN COMPLETED.");
 
         ChangeState(EAIStateId.Wandering);
     }

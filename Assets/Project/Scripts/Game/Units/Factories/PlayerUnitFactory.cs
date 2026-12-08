@@ -40,7 +40,7 @@ namespace Project.Scripts.Game.Units.Factories
 
             var controller = new PlayerController(
                 _inputProvider,
-                unit.Movement);
+                unit);
 
             _updateService.Register(controller);
 

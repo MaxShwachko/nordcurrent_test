@@ -1,6 +1,7 @@
 using Project.Scripts.Game.Units.Control.Impls;
 using Project.Scripts.Game.Units.Models;
 using Project.Scripts.Game.Units.Views;
+using Project.Scripts.Game.Weapon.Views;
 using Project.Scripts.Settings;
 using UnityEngine;
 using Zenject;
@@ -9,11 +10,18 @@ namespace Project.Scripts.Game.Units.Factories
 {
     public class UnitFactory
     {
+        private readonly ProjectileView.Pool _projectilePool;
+        private readonly WeaponSettings _weaponSettings;
         private readonly DiContainer _container;
 
-        public UnitFactory(DiContainer container)
+        public UnitFactory(
+            DiContainer container,
+            ProjectileView.Pool projectilePool,
+            WeaponSettings weaponSettings)
         {
             _container = container;
+            _projectilePool = projectilePool;
+            _weaponSettings = weaponSettings;
         }
 
         public Unit Create(
@@ -32,7 +40,13 @@ namespace Project.Scripts.Game.Units.Factories
                 view.Rigidbody,
                 settings);
 
-            return new Unit(view, movement);
+            var weapon = new UnitWeapon(
+                view,
+                movement,
+                _projectilePool,
+                _weaponSettings);
+
+            return new Unit(view, movement, weapon);
         }
     }
 }

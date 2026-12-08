@@ -36,11 +36,6 @@ namespace Project.Scripts.Game.AI.Core.StateMachine.States.Impls
                 direction = normal;
             }
 
-            Debug.Log(
-                $"[{Time.fixedTime:F2}] AI COLLISION TURN: " +
-                $"Forward={forward}, Normal={normal}, " +
-                $"Dot={Vector2.Dot(forward, normal):F3}, Target={direction}");
-
             _context.SetMovementIntent(
                 new AIMovementIntent(
                     EAIMovementMode.TurningInPlace,

@@ -14,7 +14,6 @@ namespace Project.Scripts.Game.Units.Views
 
         public event Action<CollisionTargetView, Vector2> CollisionEntered;
 
-
         private void OnCollisionEnter2D(Collision2D collision)
         {
             var target = collision.collider.GetComponentInParent<CollisionTargetView>();
@@ -29,30 +28,7 @@ namespace Project.Scripts.Game.Units.Views
             if (Vector2.Dot(normal, directionToCenter) < 0f)
                 normal = -normal;
 
-            Debug.Log(
-                $"[{Time.fixedTime:F2}] COLLISION ENTER: " +
-                $"Own={collision.otherCollider.name} (ID:{collision.otherCollider.GetInstanceID()}), " +
-                $"Other={collision.collider.name} (ID:{collision.collider.GetInstanceID()}), " +
-                $"Type={target.Type}, Normal={normal}, Contacts={collision.contactCount}",
-                this);
-
             CollisionEntered?.Invoke(target, normal);
         }
-
-        private void OnCollisionExit2D(Collision2D collision)
-        {
-            var target = collision.collider.GetComponentInParent<CollisionTargetView>();
-
-            if (target == null)
-                return;
-
-            Debug.Log(
-                $"[{Time.fixedTime:F2}] COLLISION EXIT: " +
-                $"Own={collision.otherCollider.name} (ID:{collision.otherCollider.GetInstanceID()}), " +
-                $"Other={collision.collider.name} (ID:{collision.collider.GetInstanceID()}), " +
-                $"Type={target.Type}",
-                this);
-        }
-
     }
 }

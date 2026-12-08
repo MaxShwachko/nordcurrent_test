@@ -1,6 +1,6 @@
 namespace Project.Scripts.Game.Units.Control.Commands
 {
-    public class UnitFireCommand
+    public readonly struct UnitFireCommand
     {
         public bool IsRequested { get; }
 

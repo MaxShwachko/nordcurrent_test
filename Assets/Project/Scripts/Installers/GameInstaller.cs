@@ -6,11 +6,13 @@ using Project.Scripts.Game.AI.Core.StateMachine.States.Impls;
 using Project.Scripts.Game.AI.MovementStrategies.Factories.Impls;
 using Project.Scripts.Game.Arena.Factories;
 using Project.Scripts.Game.Arena.Services.Impls;
+using Project.Scripts.Game.Collisions.Views;
 using Project.Scripts.Game.Core.Services;
 using Project.Scripts.Game.Player.Inputs.Impls;
 using Project.Scripts.Game.Player.Services.Impls;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Services.Spawn;
+using Project.Scripts.Game.Weapon.Views;
 using UnityEngine;
 using Zenject;
 
@@ -19,6 +21,9 @@ namespace Project.Scripts.Installers
     public class GameInstaller : MonoInstaller
     {
         [SerializeField] private Camera _camera;
+        [SerializeField] private ProjectileView _projectilePrefab;
+        [SerializeField] private SpriteRenderer _arenaFloorPrefab;
+        [SerializeField] private CollisionTargetView _arenaWallPrefab;
 
         public override void InstallBindings()
         {
@@ -26,7 +31,16 @@ namespace Project.Scripts.Installers
             BindPlayer();
             BindUnits();
             BindArena();
+            BindWeapons();
             BindCoreGameplay();
+        }
+
+        private void BindWeapons()
+        {
+            Container.BindMemoryPool<ProjectileView, ProjectileView.Pool>()
+                .WithInitialSize(10)
+                .FromComponentInNewPrefab(_projectilePrefab)
+                .UnderTransformGroup("Projectiles");
         }
 
         private void BindEnemyAI()
@@ -68,6 +82,8 @@ namespace Project.Scripts.Installers
         {
             Container.BindInterfacesTo<SpawnPointProvider>().AsSingle();
             Container.BindInterfacesAndSelfTo<ArenaFactory>().AsSingle();
+            Container.BindInstance(_arenaFloorPrefab).WithId("ArenaFloor");
+            Container.BindInstance(_arenaWallPrefab).WithId("ArenaWall");
         }
 
         private void BindCoreGameplay()

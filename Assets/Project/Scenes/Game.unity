@@ -245,6 +245,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _camera: {fileID: 738913062}
+  _projectilePrefab: {fileID: -3654646247128997026, guid: ae54532e9b3ef4756a2be2b6db54137d, type: 3}
+  _arenaFloorPrefab: {fileID: 9123567997461248325, guid: 8b1542e3ee37e4b998edecf2f6a23a5f, type: 3}
+  _arenaWallPrefab: {fileID: 9021890803904180872, guid: e4a94aad9018d43f4865c80c672b5401, type: 3}
 --- !u!114 &1777554029
 MonoBehaviour:
   m_ObjectHideFlags: 0
