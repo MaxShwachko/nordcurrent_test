@@ -1,3 +1,4 @@
+
 using System;
 using DG.Tweening;
 using Project.Scripts.Game.Arena.Enums;
@@ -51,7 +52,12 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
             _respawnTween = DOVirtual.DelayedCall(
                 _spawnSettings.PlayerRespawnDelay,
-                SpawnPlayer, false);
+                () =>
+                {
+                    _respawnTween = null;
+                    SpawnPlayer();
+                },
+                false);
         }
 
         private void OnPlayerDied()
@@ -63,19 +69,27 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             PlayerDied?.Invoke();
         }
 
-        public void Dispose()
+        public void ClearSession()
         {
             if (_isDisposed) return;
-            _isDisposed = true;
 
             _respawnTween?.Kill();
+            _respawnTween = null;
 
-            if (_playerUnit != null)
-            {
-                _playerUnit.Died -= OnPlayerDied;
-                _playerUnit.Dispose();
-                _playerUnit = null;
-            }
+            if (_playerUnit == null) return;
+
+            _playerUnit.Died -= OnPlayerDied;
+            _playerUnit.Dispose();
+            _playerUnit = null;
+        }
+
+        public void Dispose()
+        {
+            if (_isDisposed) 
+                return;
+
+            ClearSession();
+            _isDisposed = true;
         }
     }
 }

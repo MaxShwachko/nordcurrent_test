@@ -27,6 +27,7 @@ namespace Project.Scripts.Installers
         [SerializeField] private ProjectileView _projectilePrefab;
         [SerializeField] private SpriteRenderer _arenaFloorPrefab;
         [SerializeField] private CollisionTargetView _arenaWallPrefab;
+        [SerializeField] private MainMenuView _mainMenuViewPrefab;
         [SerializeField] private HUDView _hudView;
         [SerializeField] private GameOverView _gameOverView;
 
@@ -101,6 +102,12 @@ namespace Project.Scripts.Installers
 
         private void BindUI()
         {
+
+            Container.BindInterfacesAndSelfTo<MainMenuView>()
+                .FromComponentInNewPrefab(_mainMenuViewPrefab)
+                .UnderTransform(_canvas)
+                .AsSingle();
+
             Container.BindInterfacesAndSelfTo<HUDView>()
                 .FromComponentInNewPrefab(_hudView)
                 .UnderTransform(_canvas)
@@ -111,6 +118,7 @@ namespace Project.Scripts.Installers
                 .UnderTransform(_canvas)
                 .AsSingle();
 
+            Container.BindInterfacesTo<MainMenuController>().AsSingle();
             Container.BindInterfacesTo<HUDController>().AsSingle();
             Container.BindInterfacesTo<GameOverController>().AsSingle();
 

@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
@@ -70,15 +71,15 @@ namespace Project.Scripts.Game.Units.Services.Spawn
                 {
                     _respawnTweens.Remove(tween);
                     SpawnEnemy();
-                }, false);
+                },
+                false);
 
             _respawnTweens.Add(tween);
         }
 
-        public void Dispose()
+        public void ClearSession()
         {
             if (_isDisposed) return;
-            _isDisposed = true;
 
             foreach (var tween in _respawnTweens)
                 tween.Kill();
@@ -92,6 +93,15 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             }
 
             _units.Clear();
+        }
+
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            ClearSession();
+            _isDisposed = true;
         }
     }
 }

@@ -418,6 +418,7 @@ MonoBehaviour:
   _projectilePrefab: {fileID: -3654646247128997026, guid: ae54532e9b3ef4756a2be2b6db54137d, type: 3}
   _arenaFloorPrefab: {fileID: 9123567997461248325, guid: 8b1542e3ee37e4b998edecf2f6a23a5f, type: 3}
   _arenaWallPrefab: {fileID: 9021890803904180872, guid: e4a94aad9018d43f4865c80c672b5401, type: 3}
+  _mainMenuViewPrefab: {fileID: 305813762540188966, guid: 23cc1984e179a41ccbc91d44262e38b4, type: 3}
   _hudView: {fileID: 2967934902090957800, guid: 7104aadf6e6c5488da0550bb138247bd, type: 3}
   _gameOverView: {fileID: 5129658464705735172, guid: 8f510041a2261434985c74bf29d80802, type: 3}
 --- !u!114 &1777554029
