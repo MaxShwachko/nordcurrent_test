@@ -14,7 +14,7 @@ namespace Project.Scripts.Game.Arena.Views
 
         public void Dispose()
         {
-            if (gameObject != null)
+            if (this != null)
                 Destroy(gameObject);
         }
     }
