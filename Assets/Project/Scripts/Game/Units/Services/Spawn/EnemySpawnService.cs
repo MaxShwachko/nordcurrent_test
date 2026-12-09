@@ -78,7 +78,7 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             }
 
             for (var i = count; i < _spawnSettings.InitialEnemyCount; i++)
-                SpawnEnemy();
+                ScheduleRespawn();
         }
 
         private void SpawnEnemy()
@@ -103,6 +103,14 @@ namespace Project.Scripts.Game.Units.Services.Spawn
             _units.Add(enemy);
         }
 
+        private void ScheduleRespawn()
+        {
+            if (_isDisposed) 
+                return;
+
+            CreateRespawnTimer();
+        }
+
         private void OnEnemyDied(AIUnit enemy)
         {
             enemy.Died -= OnEnemyDied;
@@ -112,6 +120,11 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
             EnemyKilled?.Invoke();
 
+            CreateRespawnTimer();
+        }
+
+        private void CreateRespawnTimer()
+        {
             Tween tween = null;
 
             tween = DOVirtual.DelayedCall(

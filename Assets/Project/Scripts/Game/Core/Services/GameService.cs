@@ -177,7 +177,7 @@ namespace Project.Scripts.Game.Core.Services
                 Lives = Lives,
                 Score = Score,
                 HasPlayer = playerData != null,
-                Player = playerData,
+                Player = playerData ?? new UnitSaveData(),
                 Enemies = _enemySpawnService.GetSaveData()
             };
 

@@ -63,20 +63,21 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
         public void RestorePlayer(UnitSaveData data)
         {
-            if (_isDisposed) return;
+            if (_isDisposed)
+                return;
 
             _respawnTween?.Kill();
             _respawnTween = null;
 
             if (data == null)
             {
-                SpawnPlayer();
+                ScheduleRespawn();
                 return;
             }
 
-            SpawnPlayer(
-                new Vector2(data.PositionX, data.PositionY),
-                data.Rotation);
+            var position = new Vector2(data.PositionX, data.PositionY);
+
+            SpawnPlayer(position, data.Rotation);
         }
 
         private void SpawnPlayer(Vector2 position, float rotation)

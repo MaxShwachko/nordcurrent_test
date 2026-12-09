@@ -82,8 +82,7 @@ namespace Project.Scripts.Game.Core.Services
                 || data.SaveVersion != GameSaveData.CurrentSaveVersion
                 || data.Lives <= 0
                 || data.Score < 0
-                || data.Enemies == null
-                || data.HasPlayer != (data.Player != null))
+                || data.Enemies == null)
             {
                 return false;
             }
