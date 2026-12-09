@@ -7,6 +7,7 @@ using Project.Scripts.Game.AI.MovementStrategies.Factories.Impls;
 using Project.Scripts.Game.Arena.Factories;
 using Project.Scripts.Game.Arena.Services.Impls;
 using Project.Scripts.Game.Collisions.Views;
+using Project.Scripts.Game.Core.Save;
 using Project.Scripts.Game.Core.Services;
 using Project.Scripts.Game.Player.Inputs.Impls;
 using Project.Scripts.Game.Player.Services.Impls;
@@ -90,6 +91,7 @@ namespace Project.Scripts.Installers
             Container.BindInterfacesAndSelfTo<GameService>().AsSingle();
             Container.BindInstance(_camera);
             Container.BindInterfacesAndSelfTo<CameraController>().AsSingle();
+            Container.Bind<GameSaveService>().AsSingle();
         }
 
         private void BindWeapons()

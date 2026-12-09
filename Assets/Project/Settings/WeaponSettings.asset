@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: WeaponSettings
   m_EditorClassIdentifier: 
   _projectileSpeed: 15
-  _projectileLifetime: 1
+  _projectileLifetime: 5
   _fireCooldown: 0.25

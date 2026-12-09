@@ -1,5 +1,6 @@
 using Project.Scripts.Game.Core.Services;
 using Project.Scripts.Game.UI.Views.Impls;
+using UnityEngine;
 
 namespace Project.Scripts.Game.UI.Controllers.Impls
 {
@@ -8,7 +9,7 @@ namespace Project.Scripts.Game.UI.Controllers.Impls
         private readonly GameService _gameService;
 
         public MainMenuController(GameService gameService, MainMenuView view)
-            :base(view)
+            : base(view)
         {
             _gameService = gameService;
         }
@@ -18,7 +19,11 @@ namespace Project.Scripts.Game.UI.Controllers.Impls
             _gameService.MainMenuOpened += OnMainMenuOpened;
             _gameService.GameStarted += OnGameStarted;
 
-            View.NewGameButton.onClick.AddListener(OnPlayClicked);
+            View.NewGameButton.onClick.AddListener(OnNewGameClicked);
+            View.ContinueButton.onClick.AddListener(OnContinueClicked);
+            View.ExitButton.onClick.AddListener(OnExitClicked);
+
+            UpdateContinueButton();
 
             if (_gameService.IsInMainMenu)
                 View.Show();
@@ -26,18 +31,44 @@ namespace Project.Scripts.Game.UI.Controllers.Impls
                 View.Hide();
         }
 
-        private void OnMainMenuOpened() => View.Show();
+        private void OnMainMenuOpened()
+        {
+            UpdateContinueButton();
+            View.Show();
+        }
 
         private void OnGameStarted() => View.Hide();
 
-        private void OnPlayClicked() => _gameService.StartNewGame();
+        private void OnNewGameClicked() => _gameService.StartNewGame();
+
+        private void OnContinueClicked()
+        {
+            if (!_gameService.ContinueGame())
+                UpdateContinueButton();
+        }
+
+        private void OnExitClicked()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void UpdateContinueButton()
+        {
+            View.SetContinueButtonVisible(_gameService.HasValidSave);
+        }
 
         public override void Dispose()
         {
             _gameService.MainMenuOpened -= OnMainMenuOpened;
             _gameService.GameStarted -= OnGameStarted;
 
-            View.NewGameButton.onClick.RemoveListener(OnPlayClicked);
+            View.NewGameButton.onClick.RemoveListener(OnNewGameClicked);
+            View.ContinueButton.onClick.RemoveListener(OnContinueClicked);
+            View.ExitButton.onClick.RemoveListener(OnExitClicked);
         }
     }
 }

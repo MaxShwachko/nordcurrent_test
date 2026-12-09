@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using DG.Tweening;
 using Project.Scripts.Game.Arena.Enums;
 using Project.Scripts.Game.Arena.Services;
+using Project.Scripts.Game.Core.Save.DTOs;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Models;
 using Project.Scripts.Settings;
+using UnityEngine;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
@@ -39,6 +41,46 @@ namespace Project.Scripts.Game.Units.Services.Spawn
                 SpawnEnemy();
         }
 
+        public List<UnitSaveData> GetSaveData()
+        {
+            var result = new List<UnitSaveData>(_units.Count);
+
+            foreach (var enemy in _units)
+            {
+                var position = enemy.Unit.View.transform.position;
+
+                result.Add(new UnitSaveData
+                {
+                    PositionX = position.x,
+                    PositionY = position.y,
+                    Rotation = enemy.Unit.View.transform.eulerAngles.z
+                });
+            }
+
+            return result;
+        }
+
+        public void RestoreEnemies(List<UnitSaveData> data)
+        {
+            if (_isDisposed) return;
+
+            ClearSession();
+
+            var count = Mathf.Min(data.Count, _spawnSettings.InitialEnemyCount);
+
+            for (var i = 0; i < count; i++)
+            {
+                var enemyData = data[i];
+
+                SpawnEnemy(
+                    new Vector2(enemyData.PositionX, enemyData.PositionY),
+                    enemyData.Rotation);
+            }
+
+            for (var i = count; i < _spawnSettings.InitialEnemyCount; i++)
+                SpawnEnemy();
+        }
+
         private void SpawnEnemy()
         {
             if (_isDisposed) return;
@@ -47,6 +89,13 @@ namespace Project.Scripts.Game.Units.Services.Spawn
                 ESpawnZone.Boundary);
 
             var rotation = UnityEngine.Random.Range(0f, 360f);
+
+            SpawnEnemy(position, rotation);
+        }
+
+        private void SpawnEnemy(Vector2 position, float rotation)
+        {
+            if (_isDisposed) return;
 
             var enemy = _unitFactory.Create(position, rotation);
 

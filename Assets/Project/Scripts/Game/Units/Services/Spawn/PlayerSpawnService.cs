@@ -3,9 +3,12 @@ using System;
 using DG.Tweening;
 using Project.Scripts.Game.Arena.Enums;
 using Project.Scripts.Game.Arena.Services;
+using Project.Scripts.Game.Core.Save;
+using Project.Scripts.Game.Core.Save.DTOs;
 using Project.Scripts.Game.Units.Factories;
 using Project.Scripts.Game.Units.Models;
 using Project.Scripts.Settings;
+using UnityEngine;
 
 namespace Project.Scripts.Game.Units.Services.Spawn
 {
@@ -40,6 +43,44 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
             var rotation = _spawnPointProvider.GetPlayerSpawnRotation(position);
 
+            SpawnPlayer(position, rotation);
+        }
+
+        public UnitSaveData GetSaveData()
+        {
+            if (_playerUnit == null)
+                return null;
+
+            var position = _playerUnit.Unit.View.transform.position;
+
+            return new UnitSaveData
+            {
+                PositionX = position.x,
+                PositionY = position.y,
+                Rotation = _playerUnit.Unit.View.transform.eulerAngles.z
+            };
+        }
+
+        public void RestorePlayer(UnitSaveData data)
+        {
+            if (_isDisposed) return;
+
+            _respawnTween?.Kill();
+            _respawnTween = null;
+
+            if (data == null)
+            {
+                SpawnPlayer();
+                return;
+            }
+
+            SpawnPlayer(
+                new Vector2(data.PositionX, data.PositionY),
+                data.Rotation);
+        }
+
+        private void SpawnPlayer(Vector2 position, float rotation)
+        {
             _playerUnit = _playerUnitFactory.Create(position, rotation);
             _playerUnit.Died += OnPlayerDied;
         }
@@ -85,7 +126,7 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
         public void Dispose()
         {
-            if (_isDisposed) 
+            if (_isDisposed)
                 return;
 
             ClearSession();
