@@ -7,7 +7,6 @@ namespace Project.Scripts.Game.Arena.Services
     public interface ISpawnPointProvider
     {
         void Initialize(ArenaView arenaView);
-        Vector2 GetRandomSpawnPosition(ESpawnZone zone);
-        float GetPlayerSpawnRotation(Vector2 position);
+        bool TryGetRandomSpawnPosition(ESpawnZone zone, out Vector2 position, out float rotation);
     }
 }

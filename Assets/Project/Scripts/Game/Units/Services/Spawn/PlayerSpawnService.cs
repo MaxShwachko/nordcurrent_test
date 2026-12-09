@@ -38,10 +38,14 @@ namespace Project.Scripts.Game.Units.Services.Spawn
         {
             if (_isDisposed) return;
 
-            var position = _spawnPointProvider.GetRandomSpawnPosition(
-                ESpawnZone.Corners);
-
-            var rotation = _spawnPointProvider.GetPlayerSpawnRotation(position);
+            if (!_spawnPointProvider.TryGetRandomSpawnPosition(
+                    ESpawnZone.Corners,
+                    out var position,
+                    out var rotation))
+            {
+                ScheduleRespawn();
+                return;
+            }
 
             SpawnPlayer(position, rotation);
         }

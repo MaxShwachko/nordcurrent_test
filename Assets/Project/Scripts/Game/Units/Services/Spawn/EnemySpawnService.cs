@@ -81,14 +81,19 @@ namespace Project.Scripts.Game.Units.Services.Spawn
                 ScheduleRespawn();
         }
 
+
         private void SpawnEnemy()
         {
             if (_isDisposed) return;
 
-            var position = _spawnPointProvider.GetRandomSpawnPosition(
-                ESpawnZone.Boundary);
-
-            var rotation = UnityEngine.Random.Range(0f, 360f);
+            if (!_spawnPointProvider.TryGetRandomSpawnPosition(
+                    ESpawnZone.Boundary,
+                    out var position,
+                    out var rotation))
+            {
+                CreateRespawnTimer();
+                return;
+            }
 
             SpawnEnemy(position, rotation);
         }
@@ -125,6 +130,9 @@ namespace Project.Scripts.Game.Units.Services.Spawn
 
         private void CreateRespawnTimer()
         {
+            if (_isDisposed)
+                return;
+
             Tween tween = null;
 
             tween = DOVirtual.DelayedCall(
